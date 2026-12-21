@@ -1,0 +1,30 @@
+name: Manter Streamlit Acordado
+
+on:
+  schedule:
+    # Roda a cada 6 horas (00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Permite testar manualmente na aba Actions
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar Playwright e acessar app
+        run: |
+          pip install playwright
+          playwright install chromium
+          python -c "
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://consulta-sigtap.streamlit.app/', timeout=60000)
+              page.wait_for_timeout(10000)
+              # Se o app já estiver dormindo, clica no botão 'Yes, get this app back up!'
+              btn = page.get_by_role('button', name='Yes, get this app back up!')
+              if btn.is_visible():
+                  btn.click()
+                  page.wait_for_timeout(15000)
+              browser.close()
+          "
