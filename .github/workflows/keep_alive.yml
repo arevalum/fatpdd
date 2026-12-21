@@ -5,10 +5,16 @@ on:
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   wake-up:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
       - name: Instalar Playwright e acessar apps
         run: |
           pip install playwright
@@ -35,3 +41,12 @@ jobs:
                       page.wait_for_timeout(15000)
               browser.close()
           "
+
+      - name: Manter repositório ativo (evita pausa de 60 dias do cron)
+        run: |
+          date -u +"%Y-%m-%d %H:%M:%S UTC" > ultimo_check.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ultimo_check.txt
+          git commit -m "chore: heartbeat" || exit 0
+          git push
