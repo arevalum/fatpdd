@@ -25,6 +25,7 @@ jobs:
           URLS = [
               'https://consulta-sigtap.streamlit.app/',
               'https://dados-mju-sms.streamlit.app/',
+          'https://fila-maracaju.streamlit.app/',
           ]
 
           with sync_playwright() as p:
